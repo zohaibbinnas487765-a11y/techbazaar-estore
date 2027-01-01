@@ -6,7 +6,17 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = os.environ.get("SECRET_KEY", "django-insecure-dev-only-change-in-production")
 DEBUG = os.environ.get("DEBUG", "True").lower() in ("1", "true", "yes")
-ALLOWED_HOSTS = [h.strip() for h in os.environ.get("ALLOWED_HOSTS", "localhost,127.0.0.1,.onrender.com,.railway.app,.pythonanywhere.com").split(",") if h.strip()]
+ALLOWED_HOSTS = [h.strip() for h in os.environ.get("ALLOWED_HOSTS", "localhost,127.0.0.1,.vercel.app,.onrender.com,.railway.app,.up.railway.app,.pythonanywhere.com").split(",") if h.strip()]
+
+# Behind Vercel/Railway/Render HTTPS proxies: trust the forwarded proto
+# and the platform domains for CSRF (login/checkout POSTs).
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+CSRF_TRUSTED_ORIGINS = [
+    "https://*.vercel.app",
+    "https://*.up.railway.app",
+    "https://*.railway.app",
+    "https://*.onrender.com",
+]
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -48,7 +58,12 @@ WSGI_APPLICATION = "config.wsgi.application"
 # SQLite by default; set DATABASE_URL for Postgres in production.
 if os.environ.get("DATABASE_URL"):
     import dj_database_url
-    DATABASES = {"default": dj_database_url.config(conn_max_age=600)}
+    # Neon URLs carry ?sslmode=require, which dj-database-url passes
+    # through to psycopg2. On Vercel serverless keep connections short
+    # (use Neon's pooled "-pooler" connection string); elsewhere reuse.
+    _conn_max_age = 0 if os.environ.get("VERCEL") else 600
+    DATABASES = {"default": dj_database_url.config(
+        conn_max_age=_conn_max_age, conn_health_checks=True)}
 else:
     DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "db.sqlite3"}}
 
@@ -67,6 +82,9 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 STORAGES = {"staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"}}
+# Serve app static files through WhiteNoise even if collectstatic output
+# is not bundled (Vercel serverless); collected files still take priority.
+WHITENOISE_USE_FINDERS = True
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 LOGIN_URL = "/accounts/login/"
 LOGIN_REDIRECT_URL = "/"
@@ -78,8 +96,3 @@ SITE_URL = os.environ.get("SITE_URL", "")
 # Store business rules (single source of truth for price math)
 DELIVERY_FEE = 250          # PKR
 FREE_DELIVERY_THRESHOLD = 5000  # PKR subtotal for free delivery
-
-CSRF_TRUSTED_ORIGINS = ["https://*.up.railway.app", "https://*.railway.app", "https://*.onrender.com"]
-SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
-
-

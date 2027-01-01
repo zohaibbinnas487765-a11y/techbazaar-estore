@@ -123,23 +123,51 @@ requirements.txt
 Procfile           For Render/Railway-style deployment
 ```
 
-## Deployment Notes (not yet deployed)
+## Deployment — Vercel + Neon (permanent free link)
 
-The project is deployment-ready; it needs a hosting account owned by Zohaib before going live. Free/cheap options:
+The permanent home for TechBazaar is **Vercel Hobby (free, no card)** for the
+app — a permanent `https://<project>.vercel.app` domain — plus **Neon free
+PostgreSQL** for the database, so accounts/orders persist (Vercel's
+filesystem is ephemeral, so SQLite would reset there). This replaces the
+Railway trial deployment, which expires after 30 days / $5 credit.
 
-- **Render** or **Railway**: connect the GitHub repo, build command `pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate && python manage.py seed_store`, start command from `Procfile` (`gunicorn config.wsgi`). Add a free PostgreSQL database and set `DATABASE_URL`.
-- **PythonAnywhere**: upload/clone the repo, create a virtualenv, point the WSGI file at `config.wsgi`, map `/static/` to the `staticfiles` folder after `collectstatic`.
+Already prepared in this repo: `api/index.py` (serverless WSGI entrypoint),
+`vercel.json` (all routes rewritten to the Django function, 60s max
+duration, templates/static included), `vercel-build.sh` (installs deps,
+collects static files, runs migrations + seed against `DATABASE_URL`),
+`.vercelignore`, `.python-version` (3.12). Static files are served by
+WhiteNoise through the function.
 
-Environment variables to set in production:
+Steps:
 
-| Variable | Value |
-|---|---|
-| `SECRET_KEY` | A long random secret (never commit it) |
-| `DEBUG` | `False` |
-| `ALLOWED_HOSTS` | Your domain, e.g. `techbazaar.onrender.com` |
-| `DATABASE_URL` | PostgreSQL URL from your host (optional; SQLite otherwise) |
+1. Create a free Neon project (neon.tech) and copy the **pooled**
+   connection string (host contains `-pooler`, ends with
+   `?sslmode=require`).
+2. Import this GitHub repo into Vercel (Hobby plan, framework preset:
+   Other). Root directory = repo root.
+3. Set environment variables (Production + Preview):
 
-After first deploy, create the admin user with `python manage.py createsuperuser` in the host's shell/console.
+   | Variable | Value |
+   |---|---|
+   | `DATABASE_URL` | Neon pooled PostgreSQL URL |
+   | `SECRET_KEY` | A long random secret (never commit it) |
+   | `DEBUG` | `False` |
+   | `ALLOWED_HOSTS` | `.vercel.app` (add custom domain later if any) |
+   | `SITE_URL` | `https://<project>.vercel.app` (for canonical/SEO links) |
+
+4. Deploy. The build runs migrations and seeds the store on Neon.
+5. Create the owner admin account (no shell on Vercel): sign up on the
+   live site, then promote that user to staff/superuser in Neon's SQL
+   editor: `UPDATE auth_user SET is_staff=true, is_superuser=true WHERE username='<you>';`
+   Then `/admin/` and `/owner-dashboard/` open with that login.
+
+### Other hosts (still supported)
+
+- **Railway / Render**: connect the GitHub repo, build command
+  `./build.sh`, start command from `Procfile` (`gunicorn config.wsgi`).
+  Railway is currently a 30-day/$5 trial; Render free asked for a card.
+- **PythonAnywhere**: point the WSGI file at `config.wsgi`, map
+  `/static/` to the `staticfiles` folder after `collectstatic`.
 
 ## Business Rules
 

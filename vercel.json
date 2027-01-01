@@ -1,0 +1,1 @@
+{"$schema":"https://openapi.vercel.sh/vercel.json","buildCommand":"bash vercel-build.sh","framework":null,"functions":{"api/index.py":{"includeFiles":"{config/**,store/**,staticfiles/**,manage.py,requirements.txt}","maxDuration":60}},"outputDirectory":"public","rewrites":[{"destination":"/api/index.py","source":"/(.*)"}]}
