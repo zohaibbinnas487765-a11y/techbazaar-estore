@@ -78,3 +78,8 @@ SITE_URL = os.environ.get("SITE_URL", "")
 # Store business rules (single source of truth for price math)
 DELIVERY_FEE = 250          # PKR
 FREE_DELIVERY_THRESHOLD = 5000  # PKR subtotal for free delivery
+
+CSRF_TRUSTED_ORIGINS = ["https://*.up.railway.app", "https://*.railway.app", "https://*.onrender.com"]
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+
