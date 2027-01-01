@@ -17,4 +17,4 @@ fi
 
 # Vercel expects an output directory; the Django function serves
 # everything (including /static/ via WhiteNoise), so keep it empty.
-mkdir -p public
+mkdir -p public/static && cp -r staticfiles/. public/static/
