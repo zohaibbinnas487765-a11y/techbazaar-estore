@@ -1,0 +1,25 @@
+{% extends "store/base.html" %}
+{% block title %}Shipping &amp; Returns | TechBazaar{% endblock %}
+{% block meta_description %}{{ seo_description }}{% endblock %}
+{% block content %}
+<article class="panel infopage">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="{% url 'home' %}">Home</a> <span>›</span> <span aria-current="page">Shipping &amp; Returns</span></nav>
+<h1 class="pageh1">Shipping &amp; Returns</h1>
+<h2>Shipping</h2>
+<ul>
+<li><strong>Delivery charges:</strong> flat Rs 250 anywhere in Pakistan; <strong>FREE</strong> on orders of Rs 5,000 or more.</li>
+<li><strong>Confirmation:</strong> we call your mobile number to confirm the order before dispatch, so please enter a correct Pakistani mobile number at checkout.</li>
+<li><strong>Timeline:</strong> 2–4 working days after confirmation, depending on your city.</li>
+<li><strong>Payment:</strong> Cash on Delivery — pay the full order total to the rider.</li>
+<li><strong>Tracking:</strong> check your status anytime on the <a href="{% url 'track_order' %}">Track Order</a> page.</li>
+</ul>
+<h2>Returns &amp; refunds</h2>
+<ul>
+<li>You may return a product within <strong>7 days</strong> of delivery if it arrives damaged, faulty, or different from its description.</li>
+<li>The product must be unused and returned with its box and accessories.</li>
+<li>Contact us through the <a href="{% url 'contact' %}">Contact page</a> with your order number to start a return.</li>
+<li>Once we receive and check the item, we will replace it or refund the product price. Delivery charges are refunded only when the mistake was ours.</li>
+<li>For hygiene reasons, opened earbuds/earphones can only be returned if faulty.</li>
+</ul>
+</article>
+{% endblock %}

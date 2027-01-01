@@ -1,0 +1,22 @@
+{% extends "store/base.html" %}
+{% block title %}Order Confirmed {{ order.order_number }} | TechBazaar{% endblock %}
+{% block content %}
+<section class="panel" style="margin:34px auto;max-width:760px;text-align:center">
+  <span class="pill">ORDER CONFIRMED</span>
+  <h1 class="pageh1" style="margin-top:16px">Shukriya, {{ order.full_name }}!</h1>
+  <p>Your order number is <strong style="font-size:22px">{{ order.order_number }}</strong></p>
+  <p class="muted">We will call {{ order.phone }} to confirm. Please keep <strong>Rs {{ order.total|floatformat:0 }}</strong> ready for Cash on Delivery.</p>
+  <table style="text-align:left;margin-top:20px">
+    <tr><th>Product</th><th>Qty</th><th>Amount</th></tr>
+    {% for item in order.items.all %}<tr><td>{{ item.product_name }}</td><td>{{ item.quantity }}</td><td>Rs {{ item.line_total|floatformat:0 }}</td></tr>{% endfor %}
+  </table>
+  <div class="summaryrow"><span>Subtotal</span><span>Rs {{ order.subtotal|floatformat:0 }}</span></div>
+  {% if order.discount_amount %}<div class="summaryrow saving"><span>Coupon {{ order.coupon_code }}</span><span>- Rs {{ order.discount_amount|floatformat:0 }}</span></div>{% endif %}
+  <div class="summaryrow"><span>Delivery</span><span>{% if order.delivery_fee == 0 %}FREE{% else %}Rs {{ order.delivery_fee|floatformat:0 }}{% endif %}</span></div>
+  <div class="summaryrow total"><span>Total</span><span>Rs {{ order.total|floatformat:0 }}</span></div>
+  <p class="muted">Delivery to: {{ order.address }}, {{ order.city }}</p>
+  <a class="btn" href="{% url 'product_list' %}">Continue Shopping</a>
+  <a class="btn ghost" href="{% url 'my_orders' %}">View My Orders</a>
+  <a class="btn ghost" href="{% url 'track_order' %}">Track Order</a>
+</section>
+{% endblock %}

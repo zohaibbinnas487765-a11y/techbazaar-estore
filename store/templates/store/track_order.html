@@ -1,0 +1,37 @@
+{% extends "store/base.html" %}
+{% block title %}Track Your Order | TechBazaar{% endblock %}
+{% block meta_description %}Track your TechBazaar order with your order number and mobile number.{% endblock %}
+{% block content %}
+<section class="panel authpanel" style="max-width:640px">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="{% url 'home' %}">Home</a> <span>›</span> <span aria-current="page">Track Order</span></nav>
+<h1 class="pageh1">Track Your Order</h1>
+<p class="muted">Enter your order number (e.g. TB-1A2B3C4D) and the mobile number you used at checkout.</p>
+<form method="post" novalidate data-validate>{% csrf_token %}
+<div class="field authfield"><label for="{{ form.order_number.id_for_label }}">{{ form.order_number.label }}</label>{{ form.order_number }}
+{% for e in form.order_number.errors %}<span class="error">{{ e }}</span>{% endfor %}</div>
+<div class="field authfield"><label for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>{{ form.phone }}
+{% for e in form.phone.errors %}<span class="error">{{ e }}</span>{% endfor %}</div>
+<button class="btn authbtn" type="submit">Track Order</button></form>
+
+{% if order %}
+<div class="trackresult">
+  <h2>Order {{ order.order_number }}</h2>
+  <p>Status: <span class="pill">{{ order.get_status_display }}</span></p>
+  <ol class="tracksteps">
+    <li class="{% if order.status != 'cancelled' %}done{% endif %}">Order Placed</li>
+    <li class="{% if order.status == 'confirmed' or order.status == 'shipped' or order.status == 'delivered' %}done{% endif %}">Confirmed</li>
+    <li class="{% if order.status == 'shipped' or order.status == 'delivered' %}done{% endif %}">Shipped</li>
+    <li class="{% if order.status == 'delivered' %}done{% endif %}">Delivered</li>
+  </ol>
+  {% if order.status == 'cancelled' %}<p class="error">This order was cancelled. Please contact us if this is a mistake.</p>{% endif %}
+  <p class="muted">Placed on {{ order.created_at|date:"d M Y, h:i A" }} · Delivery to {{ order.city }} · {{ order.payment_method }}</p>
+  {% for item in order.items.all %}
+  <div class="summaryrow"><span>{{ item.product_name }} x {{ item.quantity }}</span><span>Rs {{ item.line_total|floatformat:0 }}</span></div>
+  {% endfor %}
+  {% if order.discount_amount %}<div class="summaryrow saving"><span>Coupon {{ order.coupon_code }}</span><span>- Rs {{ order.discount_amount|floatformat:0 }}</span></div>{% endif %}
+  <div class="summaryrow"><span>Delivery</span><span>{% if order.delivery_fee == 0 %}FREE{% else %}Rs {{ order.delivery_fee|floatformat:0 }}{% endif %}</span></div>
+  <div class="summaryrow total"><span>Total to pay</span><span>Rs {{ order.total|floatformat:0 }}</span></div>
+</div>
+{% endif %}
+</section>
+{% endblock %}

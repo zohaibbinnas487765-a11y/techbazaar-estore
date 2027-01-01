@@ -1,0 +1,22 @@
+{% extends "store/base.html" %}
+{% block title %}About Us | TechBazaar{% endblock %}
+{% block meta_description %}{{ seo_description }}{% endblock %}
+{% block content %}
+<article class="panel infopage">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="{% url 'home' %}">Home</a> <span>›</span> <span aria-current="page">About Us</span></nav>
+<h1 class="pageh1">About TechBazaar</h1>
+<p>TechBazaar is an online tech store made for Pakistan. We sell earbuds, smart watches, chargers, gaming gear and home essentials at honest prices in PKR — with real discounts shown clearly, old price struck through, so you always know exactly how much you save.</p>
+<h2>Why shop with us?</h2>
+<ul>
+<li><strong>Cash on Delivery</strong> all over Pakistan — pay at your doorstep, no card needed.</li>
+<li><strong>Free delivery</strong> on orders of Rs 5,000 or more (flat Rs 250 below that).</li>
+<li><strong>Login-protected ordering</strong> — your orders, wishlist and reviews stay safe in your account.</li>
+<li><strong>Easy 7-day returns</strong> if something arrives damaged or different from the description.</li>
+<li><strong>Real reviews and ratings</strong> from customers on every product page.</li>
+</ul>
+<h2>Who built TechBazaar?</h2>
+<p>TechBazaar was built by <strong>Zohaib Bin Naseer</strong>, a BS Computer Science student at Lahore Leads University (Main Campus), as a full-stack software project using Python and Django. Every feature — cart, coupons, checkout, order tracking, reviews — is real, working and covered by automated tests.</p>
+<p><a class="btn" href="{% url 'product_list' %}?sale=1">Shop Sale Offers</a>
+<a class="btn ghost" href="{% url 'contact' %}">Contact Us</a></p>
+</article>
+{% endblock %}

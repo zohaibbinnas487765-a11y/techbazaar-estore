@@ -1,0 +1,19 @@
+{% extends "store/base.html" %}
+{% block title %}Login | TechBazaar{% endblock %}
+{% block meta_description %}Login to your TechBazaar account to place orders, track deliveries and manage your wishlist.{% endblock %}
+{% block robots %}noindex, follow{% endblock %}
+{% block content %}
+<section class="panel authpanel">
+<h1 class="pageh1">Welcome Back</h1>
+<p class="muted">Login to place your order, see your orders and use your wishlist.</p>
+{% for e in form.non_field_errors %}<p class="error formerror">{{ e }}</p>{% endfor %}
+<form method="post" novalidate data-validate>{% csrf_token %}
+{% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+<div class="field authfield"><label for="{{ form.username.id_for_label }}">Username</label>{{ form.username }}
+{% for e in form.username.errors %}<span class="error">{{ e }}</span>{% endfor %}</div>
+<div class="field authfield"><label for="{{ form.password.id_for_label }}">Password</label>{{ form.password }}
+{% for e in form.password.errors %}<span class="error">{{ e }}</span>{% endfor %}</div>
+<button class="btn authbtn" type="submit">Login</button></form>
+<p class="muted">New to TechBazaar? <a class="authlink" href="{% url 'signup' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Create account</a></p>
+</section>
+{% endblock %}

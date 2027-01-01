@@ -1,0 +1,18 @@
+{% extends "store/base.html" %}
+{% block title %}My Orders | TechBazaar{% endblock %}
+{% block content %}
+<section><h1 class="pageh1">My Orders</h1>
+{% if orders %}
+{% for order in orders %}
+<div class="panel" style="margin-bottom:16px">
+  <div class="summaryrow"><strong>{{ order.order_number }}</strong><span class="pill">{{ order.get_status_display }}</span></div>
+  <p class="muted">{{ order.created_at|date:"d M Y, h:i A" }} - {{ order.city }} - {{ order.payment_method }}</p>
+  {% for item in order.items.all %}<div class="summaryrow"><span>{{ item.product_name }} x {{ item.quantity }}</span><span>Rs {{ item.line_total|floatformat:0 }}</span></div>{% endfor %}
+  <div class="summaryrow total"><span>Total</span><span>Rs {{ order.total|floatformat:0 }}</span></div>
+</div>
+{% endfor %}
+{% else %}
+<div class="empty"><h3>No orders yet</h3><p class="muted">Your placed orders will appear here.</p><a class="btn" href="{% url 'product_list' %}?sale=1">Shop Sale Offers</a></div>
+{% endif %}
+</section>
+{% endblock %}

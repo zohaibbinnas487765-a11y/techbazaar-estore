@@ -1,0 +1,43 @@
+{% extends "store/base.html" %}
+{% block title %}{{ seo_title }}{% endblock %}
+{% block meta_description %}{{ seo_description }}{% endblock %}
+{% block content %}
+<section>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="{% url 'home' %}">Home</a> <span>›</span>
+  {% if sale_only %}<span aria-current="page">Sale &amp; Offers</span>{% elif active_category %}<span aria-current="page">{{ active_category.name }}</span>{% elif query %}<span aria-current="page">Search</span>{% else %}<span aria-current="page">Shop</span>{% endif %}</nav>
+  <h1 class="pageh1">{% if sale_only %}Sale & Offers{% elif active_category %}{{ active_category.name }}{% elif query %}Search results for "{{ query }}"{% else %}Shop All Products{% endif %}</h1>
+  <p class="muted">{{ products|length }} product{{ products|length|pluralize }} found{% if active_category %} in {{ active_category.name }}{% endif %}.</p>
+  <div class="filters">
+    <a href="{% url 'product_list' %}" class="{% if not active_category and not sale_only %}active{% endif %}">All</a>
+    <a href="{% url 'product_list' %}?sale=1" class="{% if sale_only %}active{% endif %}">Sale Only</a>
+    {% for cat in categories %}<a href="{{ cat.get_absolute_url }}" class="{% if active_category.slug == cat.slug %}active{% endif %}">{{ cat.name }}</a>{% endfor %}
+    <form method="get" style="display:inline">
+      {% if active_category %}<input type="hidden" name="category" value="{{ active_category.slug }}">{% endif %}
+      {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+      {% if sale_only %}<input type="hidden" name="sale" value="1">{% endif %}
+      <select name="sort" onchange="this.form.submit()" aria-label="Sort products">
+        <option value="featured" {% if sort == 'featured' %}selected{% endif %}>Sort: Featured</option>
+        <option value="price_low" {% if sort == 'price_low' %}selected{% endif %}>Price: Low to High</option>
+        <option value="price_high" {% if sort == 'price_high' %}selected{% endif %}>Price: High to Low</option>
+        <option value="discount" {% if sort == 'discount' %}selected{% endif %}>Biggest Discount</option>
+        <option value="rating" {% if sort == 'rating' %}selected{% endif %}>Top Rated</option>
+        <option value="name" {% if sort == 'name' %}selected{% endif %}>Name A-Z</option>
+      </select>
+    </form>
+  </div>
+  {% if products %}
+  <div class="grid">{% for product in products %}{% include "store/product_card.html" %}{% endfor %}</div>
+  {% else %}
+  <div class="empty"><h2>No products found{% if query %} for "{{ query }}"{% endif %}</h2>
+  <p class="muted">Check your spelling, or try one of these popular searches:</p>
+  <p class="suggestions">
+    <a href="{% url 'product_list' %}?q=earbuds">earbuds</a>
+    <a href="{% url 'product_list' %}?q=smart+watch">smart watch</a>
+    <a href="{% url 'product_list' %}?q=charger">charger</a>
+    <a href="{% url 'product_list' %}?q=gaming">gaming</a>
+  </p>
+  <a class="btn" href="{% url 'product_list' %}?sale=1">Shop Sale Offers</a>
+  <a class="btn ghost" href="{% url 'product_list' %}">View All Products</a></div>
+  {% endif %}
+</section>
+{% endblock %}

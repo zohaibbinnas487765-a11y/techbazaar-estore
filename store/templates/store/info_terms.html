@@ -1,0 +1,30 @@
+{% extends "store/base.html" %}
+{% block title %}Terms &amp; Conditions | TechBazaar{% endblock %}
+{% block meta_description %}{{ seo_description }}{% endblock %}
+{% block content %}
+<article class="panel infopage">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="{% url 'home' %}">Home</a> <span>›</span> <span aria-current="page">Terms &amp; Conditions</span></nav>
+<h1 class="pageh1">Terms &amp; Conditions</h1>
+<h2>Ordering</h2>
+<ul>
+<li>A free TechBazaar account is required to place an order.</li>
+<li>Please provide a correct name, Pakistani mobile number, complete address and city. Orders with unreachable numbers may be cancelled after confirmation attempts.</li>
+<li>Product prices are in PKR and include the sale discount shown on the product page. Delivery is Rs 250, free on orders of Rs 5,000 or more.</li>
+<li>Coupon codes apply only as described (for example percentage-off codes), one code per order, and may have minimum-order or expiry conditions.</li>
+</ul>
+<h2>Payment &amp; delivery</h2>
+<ul>
+<li>Payment is <strong>Cash on Delivery</strong>: the full order total is payable to the rider on delivery.</li>
+<li>Delivery usually takes 2–4 working days after phone confirmation.</li>
+</ul>
+<h2>Returns</h2>
+<p>Returns are handled under our <a href="{% url 'shipping_returns' %}">Shipping &amp; Returns</a> policy (7 days for damaged, faulty or wrong items).</p>
+<h2>Accounts &amp; reviews</h2>
+<ul>
+<li>Keep your password private; activity from your account is your responsibility.</li>
+<li>Reviews must be honest and respectful. We may remove abusive or spam reviews.</li>
+</ul>
+<h2>Changes</h2>
+<p>We may update prices, offers and these terms. The terms shown at the time of your order apply to that order.</p>
+</article>
+{% endblock %}

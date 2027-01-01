@@ -1,0 +1,25 @@
+{% extends "store/base.html" %}
+{% block title %}FAQs | TechBazaar{% endblock %}
+{% block meta_description %}{{ seo_description }}{% endblock %}
+{% block content %}
+<article class="panel infopage">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="{% url 'home' %}">Home</a> <span>›</span> <span aria-current="page">FAQs</span></nav>
+<h1 class="pageh1">Frequently Asked Questions</h1>
+<h2>Do I need an account to buy?</h2>
+<p>Yes. Browsing, searching and adding products to your cart is open to everyone, but placing an order requires a free TechBazaar account. This keeps your orders, wishlist and reviews safe and lets you track deliveries. Creating an account takes under a minute.</p>
+<h2>How do I pay?</h2>
+<p>We offer <strong>Cash on Delivery</strong> all over Pakistan. Keep the order total ready and pay the rider when your parcel arrives. No card or advance payment is needed.</p>
+<h2>What are the delivery charges?</h2>
+<p>Delivery is a flat <strong>Rs 250</strong>, and it is <strong>FREE</strong> on orders of Rs 5,000 or more. Your cart always shows how much more you need for free delivery.</p>
+<h2>How long does delivery take?</h2>
+<p>Orders are usually confirmed by phone the same day and delivered in 2–4 working days depending on your city.</p>
+<h2>How do I use a coupon code?</h2>
+<p>Add products to your cart, enter your code (for example <strong>WELCOME10</strong> for 10% off) in the coupon box on the cart or checkout page, and press Apply. The discount is shown in your order summary before you place the order.</p>
+<h2>How can I track my order?</h2>
+<p>Use the <a href="{% url 'track_order' %}">Track Order</a> page with your order number (e.g. TB-1A2B3C4D) and the mobile number you used at checkout, or check <a href="{% url 'my_orders' %}">My Orders</a> after logging in.</p>
+<h2>What if my number or address is wrong?</h2>
+<p>Our forms check your details before accepting an order — a wrong mobile number format shows an error and the order is not placed, so you can fix it right away. If you still need a change after ordering, contact us quickly.</p>
+<h2>Can I return a product?</h2>
+<p>Yes — see our <a href="{% url 'shipping_returns' %}">Shipping &amp; Returns</a> policy. Damaged or wrong items can be returned within 7 days.</p>
+</article>
+{% endblock %}

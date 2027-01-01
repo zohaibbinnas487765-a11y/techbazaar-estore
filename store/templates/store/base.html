@@ -1,0 +1,103 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ seo_title|default:"TechBazaar — Online Tech Store Pakistan | Sale & Offers" }}{% endblock %}</title>
+<meta name="description" content="{% block meta_description %}{{ seo_description|default:"TechBazaar — Pakistan online store for earbuds, smart watches, gaming gear and home essentials. Big sale, Cash on Delivery, free delivery over Rs 5,000." }}{% endblock %}">
+<meta name="robots" content="{% block robots %}index, follow{% endblock %}">
+<link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+<meta property="og:site_name" content="TechBazaar">
+<meta property="og:type" content="{% block og_type %}website{% endblock %}">
+<meta property="og:title" content="{% block og_title %}{{ seo_title|default:"TechBazaar — Online Tech Store Pakistan" }}{% endblock %}">
+<meta property="og:description" content="{% block og_description %}{{ seo_description|default:"Earbuds, smart watches, gaming gear and home essentials at honest prices. Cash on Delivery all over Pakistan." }}{% endblock %}">
+<meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+{% block og_image %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'store/img/products/smart-watch.jpg' %}">{% endblock %}
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{% block twitter_title %}{{ seo_title|default:"TechBazaar — Online Tech Store Pakistan" }}{% endblock %}">
+<meta name="twitter:description" content="{% block twitter_description %}{{ seo_description|default:"Big sale on tech essentials. Cash on Delivery, free delivery over Rs 5,000." }}{% endblock %}">
+{% if structured_data_json %}<script type="application/ld+json">{{ structured_data_json|safe }}</script>{% endif %}
+<link rel="stylesheet" href="{% static 'store/style.css' %}">
+</head>
+<body>
+<div class="topbar">MEGA SALE IS LIVE — Up to 44% OFF + FREE delivery on orders over Rs 5,000 · Use code <strong>WELCOME10</strong> for extra 10% OFF · Cash on Delivery</div>
+<header class="site"><div class="container">
+  <div class="nav">
+    <a class="logo" href="{% url 'home' %}" aria-label="TechBazaar home">Tech<span>Bazaar</span></a>
+    <button class="menubtn" id="menubtn" aria-label="Open menu" aria-expanded="false" aria-controls="navlinks">☰</button>
+    <form class="search" action="{% url 'product_list' %}" method="get" role="search">
+      <input type="search" name="q" placeholder="Search earbuds, smart watch, charger..." value="{{ query|default:'' }}" aria-label="Search products">
+      <button type="submit">Search</button>
+    </form>
+    <nav class="navlinks" id="navlinks" aria-label="Main navigation">
+      <a href="{% url 'product_list' %}?sale=1" class="salelink">Sale</a>
+      <a href="{% url 'product_list' %}">Shop</a>
+      <a href="{% url 'wishlist' %}">♥ Wishlist <span class="cartbadge">{{ wishlist_count }}</span></a>
+      <a class="cartlink" href="{% url 'cart_detail' %}">Cart <span class="cartbadge">{{ cart_count }}</span></a>
+      <a href="{% url 'track_order' %}">Track Order</a>
+      {% if user.is_authenticated %}
+        {% if user.is_staff %}<a href="{% url 'owner_dashboard' %}" class="ownerlink">Owner Dashboard</a>{% endif %}
+        <a href="{% url 'my_orders' %}">My Orders</a>
+        <span class="hiuser">Hi, {{ user.username }}</span>
+        <form method="post" action="{% url 'logout' %}" class="logoutform">{% csrf_token %}<button type="submit" class="linkbtn">Logout</button></form>
+      {% else %}
+        <a href="{% url 'login' %}">Login</a>
+        <a class="btn smallbtn" href="{% url 'signup' %}">Sign Up</a>
+      {% endif %}
+    </nav>
+  </div>
+  <nav class="catnav" aria-label="Product categories">
+    <a class="sale" href="{% url 'product_list' %}?sale=1">All Sale Offers</a>
+    {% for cat in categories %}<a href="{{ cat.get_absolute_url }}">{{ cat.name }}</a>{% endfor %}
+  </nav>
+</div></header>
+<main class="container">
+  {% if messages %}<div class="messages" role="status">{% for m in messages %}<div class="message {{ m.tags }}">{{ m }}</div>{% endfor %}</div>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+<footer>
+  <div class="container footergrid">
+    <div class="footercol">
+      <strong class="footerlogo">Tech<span>Bazaar</span></strong>
+      <p>Quality tech and lifestyle products at honest prices in Pakistan. Cash on Delivery, easy ordering, free delivery over Rs 5,000.</p>
+      <p>Phone: 0300-1234567<br>Email: support@techbazaar.example<br>Lahore, Punjab, Pakistan</p>
+    </div>
+    <nav class="footercol" aria-label="Shop categories">
+      <h3>Shop</h3>
+      <a href="{% url 'product_list' %}?sale=1">Sale &amp; Offers</a>
+      {% for cat in categories %}<a href="{{ cat.get_absolute_url }}">{{ cat.name }}</a>{% endfor %}
+    </nav>
+    <nav class="footercol" aria-label="Customer care">
+      <h3>Customer Care</h3>
+      <a href="{% url 'track_order' %}">Track Your Order</a>
+      <a href="{% url 'my_orders' %}">My Orders</a>
+      <a href="{% url 'wishlist' %}">My Wishlist</a>
+      <a href="{% url 'shipping_returns' %}">Shipping &amp; Returns</a>
+      <a href="{% url 'faq' %}">FAQs</a>
+      <a href="{% url 'contact' %}">Contact Us</a>
+    </nav>
+    <nav class="footercol" aria-label="Company">
+      <h3>Company</h3>
+      <a href="{% url 'about' %}">About Us</a>
+      <a href="{% url 'privacy' %}">Privacy Policy</a>
+      <a href="{% url 'terms' %}">Terms &amp; Conditions</a>
+      {% if user.is_staff %}<a href="{% url 'owner_dashboard' %}">Owner Dashboard</a><a href="/admin/">Admin Panel</a>{% endif %}
+      <h3 style="margin-top:18px">Get Sale Alerts</h3>
+      <form class="newsletter" method="post" action="{% url 'newsletter_signup' %}" novalidate data-validate>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.path }}">
+        <input type="email" name="email" placeholder="Your email for sale alerts" aria-label="Email address for newsletter" required>
+        <button type="submit">Join</button>
+      </form>
+      <p class="footernote">Cash on Delivery available all over Pakistan. Login is required to place an order.</p>
+    </nav>
+  </div>
+  <div class="container copyright">
+    <p>© {% now "Y" %} TechBazaar. All rights reserved. Built by Zohaib Bin Naseer — BS Computer Science, Lahore Leads University, Main Campus.</p>
+  </div>
+</footer>
+<button id="backtotop" aria-label="Back to top" title="Back to top">↑</button>
+<script src="{% static 'store/main.js' %}"></script>
+</body>
+</html>

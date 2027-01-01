@@ -1,0 +1,79 @@
+{% extends "store/base.html" %}
+{% load static %}
+{% block title %}{{ product.name }} - Rs {{ product.price|floatformat:0 }} | TechBazaar{% endblock %}
+{% block meta_description %}{{ product.description|truncatewords:25 }} Buy online in Pakistan for Rs {{ product.price|floatformat:0 }} with Cash on Delivery at TechBazaar.{% endblock %}
+{% block og_type %}product{% endblock %}
+{% block og_title %}{{ product.name }} | TechBazaar{% endblock %}
+{% block og_description %}{{ product.description|truncatewords:25 }}{% endblock %}
+{% if product.image %}{% block og_image %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static product.image %}">{% endblock %}{% endif %}
+{% block content %}
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="{% url 'home' %}">Home</a> <span>›</span> <a href="{% url 'product_list' %}">Shop</a> <span>›</span> <a href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a> <span>›</span> <span aria-current="page">{{ product.name|truncatewords:6 }}</span></nav>
+<div class="detail">
+  <div class="visual detailvisual">
+    {% if product.on_sale %}<span class="salebadge">{{ product.discount_percent }}% OFF - SALE</span>{% endif %}
+    {% if product.badge %}<span class="tagbadge">{{ product.badge }}</span>{% endif %}
+    {% if product.image %}<img src="{% static product.image %}" alt="{{ product.name }}">
+    {% else %}<span class="initials" style="background:linear-gradient(135deg,{{ product.color }},{{ product.color2 }});width:100%;height:100%;display:flex;align-items:center;justify-content:center">{{ product.initials }}</span>{% endif %}
+  </div>
+  <div>
+    <span class="catlabel">{{ product.category.name }}</span>
+    <h1 style="margin:8px 0">{{ product.name }}</h1>
+    <div class="rating">&#9733; {{ product.rating }} <span class="muted">({{ product.reviews_count }} verified reviews)</span></div>
+    <p style="font-size:17px;line-height:1.6">{{ product.description }}</p>
+    <div><span class="price" style="font-size:36px">Rs {{ product.price|floatformat:0 }}</span>
+    {% if product.on_sale %}<span class="oldprice" style="font-size:20px">Rs {{ product.old_price|floatformat:0 }}</span>
+    <div class="saving" style="font-size:17px">Sale saving: Rs {{ product.saving|floatformat:0 }} ({{ product.discount_percent }}% OFF)</div>{% endif %}</div>
+    <p class="muted">Delivery: Rs 250 flat, FREE on orders over Rs 5,000. Cash on Delivery available.</p>
+    {% if product.stock > 0 %}
+    <p class="stockstatus {% if product.stock <= 5 %}low{% endif %}">{{ product.stock_status }}{% if product.stock > 5 %} ({{ product.stock }} available){% endif %}</p>
+    <form method="post" action="{% url 'cart_add' product.id %}">
+      {% csrf_token %}
+      <div class="qty"><label for="qty"><strong>Quantity</strong></label>
+      <input id="qty" type="number" name="quantity" value="1" min="1" max="{{ max_quantity }}" required></div>
+      <button class="btn" type="submit" style="padding:14px 26px;font-size:16px">Add to Cart</button>
+      <button class="btn secondary" type="submit" name="buy_now" value="1" style="padding:14px 26px;font-size:16px">Buy Now</button>
+    </form>
+    <form method="post" action="{% url 'wishlist_toggle' product.id %}" style="margin-top:12px">{% csrf_token %}
+      <button class="btn ghost" type="submit">{% if product.id in wishlist_ids %}♥ Saved in Wishlist{% else %}♡ Add to Wishlist{% endif %}</button>
+    </form>
+    <p class="help">Login is required to place an order. You can browse and add to cart without an account.</p>
+    {% else %}<p class="error">Out of Stock — this product is currently unavailable.</p>
+    <form method="post" action="{% url 'wishlist_toggle' product.id %}">{% csrf_token %}
+      <button class="btn ghost" type="submit">♡ Add to Wishlist</button></form>{% endif %}
+  </div>
+</div>
+<section id="reviews">
+  <div class="sectionhead"><div><h2>Customer Reviews</h2>
+  <p class="muted">★ {{ product.rating }} average · {{ product.reviews_count }} reviews</p></div></div>
+  {% for review in reviews %}
+  <article class="panel review">
+    <div class="reviewhead"><strong>{{ review.title }}</strong>
+      <span class="rating">{% for i in "12345" %}{% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}{% endfor %}</span></div>
+    <p>{{ review.body }}</p>
+    <p class="help">by {{ review.user.username }} · {{ review.created_at|date:"d M Y" }}{% if review.is_sample %} · <em>Sample review</em>{% endif %}</p>
+  </article>
+  {% empty %}
+  <div class="empty"><h3>No written reviews yet</h3><p class="muted">Be the first to review this product.</p></div>
+  {% endfor %}
+  {% if user.is_authenticated %}
+  <form method="post" action="{% url 'add_review' product.slug %}" class="panel reviewform" novalidate data-validate>
+    {% csrf_token %}
+    <h3>{% if user_review %}Update your review{% else %}Write a review{% endif %}</h3>
+    <div class="field"><label>{{ review_form.rating.label }}</label>{{ review_form.rating }}</div>
+    <div class="field"><label>{{ review_form.title.label }}</label>{{ review_form.title }}</div>
+    <div class="field"><label>{{ review_form.body.label }}</label>{{ review_form.body }}</div>
+    <button class="btn" type="submit">Save Review</button>
+  </form>
+  {% else %}
+  <p class="muted"><a href="{% url 'login' %}?next={{ request.path }}" style="color:#7c3aed;font-weight:700">Login</a> to write a review.</p>
+  {% endif %}
+</section>
+{% if recently_viewed %}
+<section><h2>Recently Viewed</h2>
+<div class="grid">{% for product in recently_viewed %}{% include "store/product_card.html" %}{% endfor %}</div></section>
+{% endif %}
+{% if related %}
+<section><h2>You May Also Like</h2>
+<div class="grid">{% for product in related %}{% include "store/product_card.html" %}{% endfor %}</div></section>
+{% endif %}
+{% endblock %}

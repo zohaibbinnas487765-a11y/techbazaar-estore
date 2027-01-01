@@ -1,0 +1,38 @@
+{% extends "store/base.html" %}
+{% load static %}
+{% block title %}Checkout | TechBazaar{% endblock %}
+{% block content %}
+<h1 class="pageh1" style="margin-top:26px">Checkout</h1>
+<p class="muted">Cash on Delivery — pay when your order arrives. Logged in as <strong>{{ user.username }}</strong>.</p>
+<div class="twocol">
+  <form method="post" class="panel" novalidate data-validate>
+    {% csrf_token %}
+    <div class="formgrid">
+      <div class="field"><label>{{ form.full_name.label }}</label>{{ form.full_name }}{% for e in form.full_name.errors %}<span class="error">{{ e }}</span>{% endfor %}</div>
+      <div class="field"><label>{{ form.phone.label }}</label>{{ form.phone }}<span class="help">{{ form.phone.help_text }}</span>{% for e in form.phone.errors %}<span class="error">{{ e }}</span>{% endfor %}</div>
+      <div class="field"><label>{{ form.email.label }} (optional)</label>{{ form.email }}{% for e in form.email.errors %}<span class="error">{{ e }}</span>{% endfor %}</div>
+      <div class="field"><label>{{ form.city.label }}</label>{{ form.city }}{% for e in form.city.errors %}<span class="error">{{ e }}</span>{% endfor %}</div>
+      <div class="field full"><label>{{ form.address.label }}</label>{{ form.address }}{% for e in form.address.errors %}<span class="error">{{ e }}</span>{% endfor %}</div>
+      <div class="field full"><label>Payment method</label>{{ form.payment_method }}</div>
+    </div>
+    <button class="btn" type="submit" style="width:100%;padding:15px;font-size:17px;margin-top:18px">Place Order - Rs {{ cart.grand_total|floatformat:0 }}</button>
+  </form>
+  <aside class="panel">
+    <h3 style="margin-top:0">Your Order</h3>
+    {% for item in items %}
+    <div class="summaryrow"><span class="summaryitem">{% if item.product.image %}<img class="summarythumb" src="{% static item.product.image %}" alt="{{ item.product.name }}">{% endif %}<span>{{ item.product.name }} x {{ item.quantity }}</span></span><strong>Rs {{ item.line_total|floatformat:0 }}</strong></div>
+    {% endfor %}
+    <div class="summaryrow"><span>Subtotal</span><span>Rs {{ cart.subtotal|floatformat:0 }}</span></div>
+    {% if cart.total_saving %}<div class="summaryrow saving"><span>Sale saving</span><span>- Rs {{ cart.total_saving|floatformat:0 }}</span></div>{% endif %}
+    {% if cart.coupon %}<div class="summaryrow saving"><span>Coupon {{ cart.coupon.code }} ({{ cart.coupon.percent_off }}% off)</span><span>- Rs {{ cart.discount_amount|floatformat:0 }}</span></div>
+    {% else %}
+    <form class="couponform" method="post" action="{% url 'apply_coupon' %}" novalidate data-validate>
+      {% csrf_token %}<input type="hidden" name="next" value="/checkout/">
+      <input type="text" name="code" placeholder="Coupon code (try WELCOME10)" aria-label="Coupon code" required style="text-transform:uppercase">
+      <button class="btn ghost" type="submit">Apply</button>
+    </form>{% endif %}
+    <div class="summaryrow"><span>Delivery</span><span>{% if cart.delivery_fee == 0 %}FREE{% else %}Rs {{ cart.delivery_fee|floatformat:0 }}{% endif %}</span></div>
+    <div class="summaryrow total"><span>Total to pay</span><span>Rs {{ cart.grand_total|floatformat:0 }}</span></div>
+  </aside>
+</div>
+{% endblock %}

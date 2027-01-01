@@ -1,0 +1,16 @@
+{% extends "store/base.html" %}
+{% block title %}Page Not Found | TechBazaar{% endblock %}
+{% block robots %}noindex, follow{% endblock %}
+{% block content %}
+<section class="empty" style="margin:44px auto;max-width:680px">
+  <span class="pill">404</span>
+  <h1 class="pageh1" style="margin-top:16px">Page Not Found</h1>
+  <p class="muted">Sorry, the page you are looking for does not exist or has moved. Try searching, or browse our sale offers instead.</p>
+  <form class="search" action="{% url 'product_list' %}" method="get" style="max-width:480px;margin:18px auto">
+    <input type="search" name="q" placeholder="Search earbuds, smart watch, charger..." aria-label="Search products">
+    <button type="submit">Search</button>
+  </form>
+  <a class="btn" href="{% url 'home' %}">Go to Home</a>
+  <a class="btn ghost" href="{% url 'product_list' %}?sale=1">Shop Sale Offers</a>
+</section>
+{% endblock %}

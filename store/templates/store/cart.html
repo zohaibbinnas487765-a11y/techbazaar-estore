@@ -1,0 +1,54 @@
+{% extends "store/base.html" %}
+{% load static %}
+{% block title %}Your Cart | TechBazaar{% endblock %}
+{% block content %}
+<section>
+<h1 class="pageh1">Your Cart</h1>
+{% if items %}
+<div class="twocol">
+  <div class="panel tablewrap">
+  <table>
+    <tr><th>Product</th><th>Price</th><th>Quantity</th><th>Total</th><th></th></tr>
+    {% for item in items %}
+    <tr>
+      <td><div class="cartproduct">{% if item.product.image %}<a href="{{ item.product.get_absolute_url }}"><img class="cartthumb" src="{% static item.product.image %}" alt="{{ item.product.name }}"></a>{% endif %}
+      <div><a href="{{ item.product.get_absolute_url }}"><strong>{{ item.product.name }}</strong></a>
+      {% if item.product.on_sale %}<div class="saving">{{ item.product.discount_percent }}% OFF sale</div>{% endif %}</div></div></td>
+      <td>Rs {{ item.product.price|floatformat:0 }}{% if item.product.on_sale %}<div class="oldprice" style="margin:0">Rs {{ item.product.old_price|floatformat:0 }}</div>{% endif %}</td>
+      <td><form method="post" action="{% url 'cart_update' item.product.id %}" style="display:flex;gap:6px">
+        {% csrf_token %}<input type="number" name="quantity" value="{{ item.quantity }}" min="0" max="10" style="width:64px;padding:8px;border:2px solid #e5e7eb;border-radius:10px">
+        <button class="btn ghost" type="submit">Update</button></form></td>
+      <td><strong>Rs {{ item.line_total|floatformat:0 }}</strong></td>
+      <td><form method="post" action="{% url 'cart_remove' item.product.id %}" data-confirm="Remove this item from cart?">
+        {% csrf_token %}<button type="submit" style="background:none;border:0;color:#b91c1c;font-weight:700;cursor:pointer">Remove</button></form></td>
+    </tr>
+    {% endfor %}
+  </table>
+  </div>
+  <aside class="panel">
+    <h3 style="margin-top:0">Order Summary</h3>
+    <div class="summaryrow"><span>Subtotal</span><span>Rs {{ cart.subtotal|floatformat:0 }}</span></div>
+    {% if cart.total_saving %}<div class="summaryrow saving"><span>Total sale saving</span><span>- Rs {{ cart.total_saving|floatformat:0 }}</span></div>{% endif %}
+    {% if cart.coupon %}<div class="summaryrow saving"><span>Coupon {{ cart.coupon.code }} ({{ cart.coupon.percent_off }}% off)</span><span>- Rs {{ cart.discount_amount|floatformat:0 }}</span></div>
+    <form method="post" action="{% url 'remove_coupon' %}">{% csrf_token %}<input type="hidden" name="next" value="/cart/">
+      <button class="linkbtn" type="submit">Remove coupon</button></form>
+    {% else %}
+    <form class="couponform" method="post" action="{% url 'apply_coupon' %}" novalidate data-validate>
+      {% csrf_token %}<input type="hidden" name="next" value="/cart/">
+      <input type="text" name="code" placeholder="Coupon code (try WELCOME10)" aria-label="Coupon code" required style="text-transform:uppercase">
+      <button class="btn ghost" type="submit">Apply</button>
+    </form>{% endif %}
+    <div class="summaryrow"><span>Delivery</span><span>{% if cart.delivery_fee == 0 %}FREE{% else %}Rs {{ cart.delivery_fee|floatformat:0 }}{% endif %}</span></div>
+    {% if cart.amount_for_free_delivery %}<p class="help">Add Rs {{ cart.amount_for_free_delivery|floatformat:0 }} more for FREE delivery.</p>{% endif %}
+    <div class="summaryrow total"><span>Total</span><span>Rs {{ cart.grand_total|floatformat:0 }}</span></div>
+    <a class="btn" href="{% url 'checkout' %}" style="width:100%;padding:14px;font-size:16px;margin-top:14px">Proceed to Checkout</a>
+    {% if not user.is_authenticated %}<p class="help" style="text-align:center">Login is required to place your order.</p>{% endif %}
+    <a class="btn ghost" href="{% url 'product_list' %}?sale=1" style="width:100%;margin-top:10px">Continue Shopping</a>
+  </aside>
+</div>
+{% else %}
+<div class="empty"><h3>Your cart is empty</h3><p class="muted">Sale offers are waiting for you.</p>
+<a class="btn" href="{% url 'product_list' %}?sale=1">Shop Sale Offers</a></div>
+{% endif %}
+</section>
+{% endblock %}

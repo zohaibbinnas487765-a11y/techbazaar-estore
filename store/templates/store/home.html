@@ -1,0 +1,80 @@
+{% extends "store/base.html" %}
+{% load static %}
+{% block content %}
+<section class="hero">
+  <div class="herotext">
+    <span class="pill">MEGA SALE — UP TO 44% OFF</span>
+    <h1>Pakistan's Catchiest<br>Tech Store</h1>
+    <p>Earbuds, smart watches, gaming gear and home essentials at honest prices. Cash on Delivery all over Pakistan, free delivery on orders over Rs 5,000.</p>
+    <div class="countdown" aria-label="Sale countdown">
+      <span class="countlabel">Sale ends in</span>
+      <span class="countbox" id="cd-h">00</span><span class="countsep">:</span>
+      <span class="countbox" id="cd-m">00</span><span class="countsep">:</span>
+      <span class="countbox" id="cd-s">00</span>
+    </div>
+    <a class="btn" href="{% url 'product_list' %}?sale=1">Shop Sale Offers</a>
+    <a class="btn dark" href="{% url 'product_list' %}">Browse All Products</a>
+    <div class="herostats">
+      <span><strong>16+</strong> Products</span>
+      <span><strong>44%</strong> Max OFF</span>
+      <span><strong>4.8★</strong> Top Rated</span>
+      <span><strong>COD</strong> Nationwide</span>
+    </div>
+  </div>
+  <div class="heroart" aria-hidden="true">
+    <div class="glasscard main"><img src="{% static 'store/img/products/smart-watch.jpg' %}" alt="">
+      <div class="glassprice"><strong>Smart Watch</strong><span>Rs 8,999 <s>Rs 14,999</s></span></div></div>
+    <div class="glasscard small top"><img src="{% static 'store/img/products/wireless-earbuds.jpg' %}" alt=""></div>
+    <div class="glasscard small bottom"><img src="{% static 'store/img/products/game-controller.jpg' %}" alt=""></div>
+    <span class="herobadge">40% OFF</span>
+  </div>
+</section>
+
+<section class="truststrip" aria-label="Why shop with TechBazaar">
+  <div class="trust"><span class="trusticon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/></svg></span><div><strong>Cash on Delivery</strong><p>Pay at your doorstep</p></div></div>
+  <div class="trust"><span class="trusticon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></span><div><strong>Easy Returns</strong><p>7-day easy return policy</p></div></div>
+  <div class="trust"><span class="trusticon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><div><strong>Secure Shopping</strong><p>Login-protected checkout</p></div></div>
+  <div class="trust"><span class="trusticon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7h12v9H2zM14 10h4l3 3v3h-7z"/><circle cx="6" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg></span><div><strong>Fast Delivery</strong><p>Free over Rs 5,000</p></div></div>
+</section>
+
+<section>
+  <div class="offerstrip">
+    <div class="offer"><strong>Free Delivery</strong><p class="muted">On all orders of Rs 5,000 or more. Below that, flat Rs 250 delivery.</p></div>
+    <div class="offer"><strong>Cash on Delivery</strong><p class="muted">Pay at your doorstep. No card needed, order in under a minute.</p></div>
+    <div class="offer"><strong>Big Sale Savings</strong><p class="muted">Real discounts with old and new prices shown clearly on every deal.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="sectionhead"><div><h2>Shop by Category</h2><p class="muted">Find exactly what you need, fast.</p></div></div>
+  <div class="catgrid">
+    {% for cat in categories %}
+    <a class="catcard" href="{{ cat.get_absolute_url }}" style="background:linear-gradient(135deg,{{ cat.color }},{{ cat.color2 }})">
+      <h3>{{ cat.name }}</h3><p>{{ cat.tagline }}</p>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+<section>
+  <div class="sectionhead"><div><h2 style="color:#b91c1c">Sale & Offers</h2><p class="muted">Limited-time discounts. Old price struck through, saving shown clearly.</p></div>
+  <a class="btn" href="{% url 'product_list' %}?sale=1">View All Deals</a></div>
+  <div class="grid">{% for product in sale_products %}{% include "store/product_card.html" %}{% endfor %}</div>
+</section>
+
+<section>
+  <div class="sectionhead"><div><h2>Featured Products</h2><p class="muted">Our best sellers, loved by customers across Pakistan.</p></div></div>
+  <div class="grid">{% for product in featured %}{% include "store/product_card.html" %}{% endfor %}</div>
+</section>
+
+<section>
+  <div class="sectionhead"><div><h2>New Arrivals</h2><p class="muted">Fresh products just added to the store.</p></div></div>
+  <div class="grid">{% for product in new_products %}{% include "store/product_card.html" %}{% endfor %}</div>
+</section>
+{% if recently_viewed %}
+<section>
+  <div class="sectionhead"><div><h2>Recently Viewed</h2><p class="muted">Products you looked at recently.</p></div></div>
+  <div class="grid">{% for product in recently_viewed %}{% include "store/product_card.html" %}{% endfor %}</div>
+</section>
+{% endif %}
+{% endblock %}

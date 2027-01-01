@@ -1,0 +1,77 @@
+{% extends "store/base.html" %}
+{% block title %}Owner Dashboard — TechBazaar{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+{% block content %}
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="{% url 'home' %}">Home</a> <span>›</span> <span>Owner Dashboard</span>
+</nav>
+<h1 class="pageh1">Owner Dashboard</h1>
+<p class="dashsub">Live database overview — every number below comes straight from the store database.
+Manage records in the <a class="authlink" href="/admin/">Admin Panel</a>.</p>
+
+<section class="statgrid" aria-label="Store totals">
+  {% for label, value, key in stats %}
+  <div class="statcard stat-{{ key }}">
+    <span class="statvalue">{{ value }}</span>
+    <span class="statlabel">{{ label }}</span>
+  </div>
+  {% endfor %}
+</section>
+<p class="help">Total Sales = sum of all order totals (cancelled orders excluded).</p>
+
+<div class="twocol dashcols">
+  <section class="panel">
+    <h2>Recent Accounts</h2>
+    {% if recent_users %}
+    <div class="tablewrap"><table>
+      <thead><tr><th>Username</th><th>Email</th><th>Joined</th></tr></thead>
+      <tbody>
+      {% for u in recent_users %}
+        <tr><td><strong>{{ u.username }}</strong>{% if u.is_staff %} <span class="staffbadge">Owner</span>{% endif %}</td>
+            <td>{{ u.email|default:"—" }}</td>
+            <td>{{ u.date_joined|date:"d M Y, h:i A" }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}<p>No accounts yet.</p>{% endif %}
+    <p><a class="authlink" href="/admin/auth/user/">View all accounts in Admin →</a></p>
+  </section>
+
+  <section class="panel">
+    <h2>Recent Orders</h2>
+    {% if recent_orders %}
+    <div class="tablewrap"><table>
+      <thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th><th>Date</th></tr></thead>
+      <tbody>
+      {% for o in recent_orders %}
+        <tr><td><strong>{{ o.order_number }}</strong></td>
+            <td>{{ o.full_name }}{% if o.user %} <span class="help">({{ o.user.username }})</span>{% endif %}</td>
+            <td>Rs {{ o.total }}</td>
+            <td><span class="statusbadge status-{{ o.status }}">{{ o.get_status_display }}</span></td>
+            <td>{{ o.created_at|date:"d M Y" }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}<p>No orders yet.</p>{% endif %}
+    <p><a class="authlink" href="/admin/store/order/">View all orders in Admin →</a></p>
+  </section>
+</div>
+
+<section class="panel dashlow">
+  <h2>Low-Stock Products <span class="help">(5 or fewer left)</span></h2>
+  {% if low_stock %}
+  <div class="tablewrap"><table>
+    <thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th></tr></thead>
+    <tbody>
+    {% for p in low_stock %}
+      <tr><td><a class="authlink" href="{{ p.get_absolute_url }}">{{ p.name }}</a></td>
+          <td>{{ p.category.name }}</td>
+          <td>Rs {{ p.price }}</td>
+          <td><span class="stockstatus {% if p.stock == 0 %}out{% else %}low{% endif %}">{{ p.stock }} — {{ p.stock_status }}</span></td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}<p>All products are well stocked. 🎉</p>{% endif %}
+  <p><a class="authlink" href="/admin/store/product/">Manage products &amp; stock in Admin →</a></p>
+</section>
+{% endblock %}

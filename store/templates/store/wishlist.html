@@ -1,0 +1,44 @@
+{% extends "store/base.html" %}
+{% load static %}
+{% block title %}My Wishlist | TechBazaar{% endblock %}
+{% block robots %}noindex, follow{% endblock %}
+{% block content %}
+<section>
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="{% url 'home' %}">Home</a> <span>›</span> <span aria-current="page">Wishlist</span></nav>
+<h1 class="pageh1">My Wishlist</h1>
+{% if items %}
+<div class="grid">
+  {% for item in items %}
+  <article class="card">
+    <a href="{{ item.product.get_absolute_url }}">
+      <div class="visual">
+        {% if item.product.on_sale %}<span class="salebadge">{{ item.product.discount_percent }}% OFF</span>{% endif %}
+        {% if item.product.image %}<img src="{% static item.product.image %}" alt="{{ item.product.name }}" loading="lazy">{% endif %}
+      </div>
+    </a>
+    <div class="cardbody">
+      <span class="catlabel">{{ item.product.category.name }}</span>
+      <h3><a href="{{ item.product.get_absolute_url }}">{{ item.product.name }}</a></h3>
+      <div><span class="price">Rs {{ item.product.price|floatformat:0 }}</span>
+      {% if item.product.on_sale %}<span class="oldprice">Rs {{ item.product.old_price|floatformat:0 }}</span>{% endif %}</div>
+      <div class="stockstatus {% if item.product.stock == 0 %}out{% elif item.product.stock <= 5 %}low{% endif %}">{{ item.product.stock_status }}</div>
+      <div class="cardactions">
+        <form method="post" action="{% url 'wishlist_move_to_cart' item.product.id %}">{% csrf_token %}
+          <button class="btn" type="submit" {% if item.product.stock == 0 %}disabled{% endif %}>Move to Cart</button>
+        </form>
+        <form method="post" action="{% url 'wishlist_toggle' item.product.id %}">{% csrf_token %}
+          <input type="hidden" name="next" value="{% url 'wishlist' %}">
+          <button class="wishbtn active" type="submit" aria-label="Remove from wishlist" title="Remove">♥</button>
+        </form>
+      </div>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty"><h2>Your wishlist is empty</h2>
+<p class="muted">Tap the ♡ heart on any product to save it here.</p>
+<a class="btn" href="{% url 'product_list' %}?sale=1">Shop Sale Offers</a></div>
+{% endif %}
+</section>
+{% endblock %}
