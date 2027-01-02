@@ -4,7 +4,7 @@
 # are available here, so migrate/seed run against the real database.
 set -o errexit
 
-pip install -r requirements.txt
+pip install -r requirements.txt --break-system-packages
 python manage.py collectstatic --noinput
 
 if [ -n "$DATABASE_URL" ]; then
