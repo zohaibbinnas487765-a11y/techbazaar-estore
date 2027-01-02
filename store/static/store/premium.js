@@ -21,12 +21,32 @@ els.forEach(function(el,i){el.classList.add('reveal');el.style.setProperty('--d'
 if(RM||!('IntersectionObserver'in window)){els.forEach(function(e){e.classList.add('in')})}
 else{var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.08,rootMargin:'0px 0px -40px 0px'});
  els.forEach(function(e){io.observe(e)})}
-/* counters */
-document.querySelectorAll('[data-count]').forEach(function(el){var end=parseFloat(el.dataset.count),suf=el.dataset.suffix||'';
- if(RM){el.textContent=end+suf;return}
- var io2=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;io2.disconnect();
-  var t0=performance.now();(function tick(t){var p=Math.min(1,(t-t0)/1400);p=1-Math.pow(1-p,3);
-   el.textContent=Math.round(end*p).toLocaleString()+suf;if(p<1)requestAnimationFrame(tick)})(t0)})},{threshold:.4});io2.observe(el)});
+/* counters: HTML already shows final value (no-JS / screenshot safe).
+   Animate from 0 only once the element is actually visible; any failure
+   leaves / restores the final value, never a stuck 0. */
+document.querySelectorAll('[data-count]').forEach(function(el){
+ var end=parseFloat(el.dataset.count),suf=el.dataset.suffix||'';
+ if(!isFinite(end))return;
+ var finalText=Math.round(end).toLocaleString()+suf;
+ el.textContent=finalText;
+ if(RM||!('IntersectionObserver'in window))return;
+ var done=false;
+ function animate(){
+  if(done)return;done=true;
+  var t0=performance.now();
+  (function tick(t){
+   var p=Math.min(1,(t-t0)/1400);p=1-Math.pow(1-p,3);
+   el.textContent=Math.round(end*p).toLocaleString()+suf;
+   if(p<1)requestAnimationFrame(tick);else el.textContent=finalText;
+  })(t0);
+ }
+ var io2=new IntersectionObserver(function(es){
+  es.forEach(function(e){if(e.isIntersecting){io2.disconnect();animate()}})
+ },{threshold:0.1,rootMargin:'0px 0px -20px 0px'});
+ io2.observe(el);
+ /* Fallback: if observer never fires (hidden/odd layout), final value stays. */
+ setTimeout(function(){if(!done){io2.disconnect();el.textContent=finalText}},4000);
+});
 /* magnetic buttons + tilt cards, fine pointer only */
 if(!RM&&matchMedia('(pointer:fine)').matches){
  document.querySelectorAll('.btn').forEach(function(b){b.classList.add('magnetic');

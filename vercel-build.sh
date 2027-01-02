@@ -4,7 +4,7 @@
 # are available here, so migrate/seed run against the real database.
 set -o errexit
 
-pip install -r requirements.txt --break-system-packages
+pip install --break-system-packages -r requirements.txt
 python manage.py collectstatic --noinput
 
 if [ -n "$DATABASE_URL" ]; then
@@ -15,7 +15,7 @@ else
   echo "Set DATABASE_URL (Neon PostgreSQL) in Vercel project env vars."
 fi
 
-# Vercel expects a non-empty output directory; copy collected static
-# files into public/static so they are served by the CDN (WhiteNoise
-# remains as a fallback in the Django function).
-mkdir -p public/static && cp -r staticfiles/. public/static/
+# Vercel expects an output directory; the Django function serves
+# everything (including /static/ via WhiteNoise), so keep it empty.
+mkdir -p public/static
+cp -r staticfiles/. public/static/

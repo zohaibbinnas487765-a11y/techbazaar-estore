@@ -1,5 +1,7 @@
+import calendar
 import json
 import uuid
+from datetime import datetime, timedelta
 from urllib.parse import quote
 
 from django.conf import settings
@@ -12,6 +14,7 @@ from django.http import HttpResponse, HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 from django.templatetags.static import static
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
@@ -31,6 +34,18 @@ def _safe_next(request, default="home"):
         return nxt
     return reverse(default)
 
+
+
+def _sale_ends_at(now=None):
+    """Rolling sale deadline: end of the current month, never in the past."""
+    now = now or timezone.localtime()
+    last_day = calendar.monthrange(now.year, now.month)[1]
+    end = now.replace(day=last_day, hour=23, minute=59, second=59, microsecond=0)
+    if end <= now:  # final second of the month: roll to next month
+        nxt = (now.replace(day=1) + timedelta(days=32)).replace(day=1)
+        last_day = calendar.monthrange(nxt.year, nxt.month)[1]
+        end = nxt.replace(day=last_day, hour=23, minute=59, second=59, microsecond=0)
+    return end
 
 def home(request):
     categories = Category.objects.all()
@@ -52,7 +67,14 @@ def home(request):
     recent_ids = request.session.get("recently_viewed", [])
     recent = list(Product.objects.filter(id__in=recent_ids).select_related("category"))
     recent.sort(key=lambda p: recent_ids.index(p.id))
+    sale_ends = _sale_ends_at()
+    remaining = max(1, int((sale_ends - timezone.localtime()).total_seconds()))
     return render(request, "store/home.html", {
+        "sale_ends_at": sale_ends.isoformat(),
+        "sale_days": remaining // 86400,
+        "sale_hours": remaining % 86400 // 3600,
+        "sale_minutes": remaining % 3600 // 60,
+        "sale_seconds": remaining % 60,
         "categories": categories, "featured": featured, "recently_viewed": recent,
         "sale_products": sale_products, "new_products": new_products,
         "structured_data_json": json.dumps(structured_data),

@@ -6,11 +6,12 @@
     <span class="pill">MEGA SALE — UP TO 44% OFF</span>
     <h1>Pakistan's Catchiest<br>Tech Store</h1>
     <p>Earbuds, smart watches, gaming gear and home essentials at honest prices. Cash on Delivery all over Pakistan, free delivery on orders over Rs 5,000.</p>
-    <div class="countdown" aria-label="Sale countdown">
+    <div class="countdown" aria-label="Sale countdown" data-sale-ends="{{ sale_ends_at }}">
       <span class="countlabel">Sale ends in</span>
-      <span class="countbox" id="cd-h">00</span><span class="countsep">:</span>
-      <span class="countbox" id="cd-m">00</span><span class="countsep">:</span>
-      <span class="countbox" id="cd-s">00</span>
+      <span class="countbox" id="cd-d">{{ sale_days|stringformat:"02d" }}</span><span class="countsep">d :</span>
+      <span class="countbox" id="cd-h">{{ sale_hours|stringformat:"02d" }}</span><span class="countsep">:</span>
+      <span class="countbox" id="cd-m">{{ sale_minutes|stringformat:"02d" }}</span><span class="countsep">:</span>
+      <span class="countbox" id="cd-s">{{ sale_seconds|stringformat:"02d" }}</span>
     </div>
     <a class="btn" href="{% url 'product_list' %}?sale=1">Shop Sale Offers</a>
     <a class="btn dark" href="{% url 'product_list' %}">Browse All Products</a>
@@ -32,9 +33,9 @@
 </section>
 <div class="marquee" aria-label="Store highlights"><div class="marquee-track"><span>MEGA SALE — UP TO 44% OFF</span><span>✦ FREE DELIVERY OVER RS 5,000</span><span>✦ CASH ON DELIVERY</span><span>✦ CODE WELCOME10 = EXTRA 10% OFF</span><span>✦ 7-DAY EASY RETURNS</span></div></div>
 <section class="bento" aria-label="TechBazaar in numbers">
-  <div class="bento-cell wide"><div class="bento-num"><span data-count="44" data-suffix="%">0%</span> OFF</div><h3>Mega Sale, real prices</h3><p>Old price, new price and your saving — shown clearly on every single deal.</p></div>
-  <div class="bento-cell"><div class="bento-num" data-count="16" data-suffix="+">0</div><h3>Products</h3><p>Audio, wearables, gaming and home essentials.</p></div>
-  <div class="bento-cell"><div class="bento-num" data-count="5000">0</div><h3>Rs free delivery</h3><p>Free delivery on orders of Rs 5,000 or more, nationwide.</p></div>
+  <div class="bento-cell wide"><div class="bento-num"><span data-count="44" data-suffix="%">44%</span> OFF</div><h3>Mega Sale, real prices</h3><p>Old price, new price and your saving — shown clearly on every single deal.</p></div>
+  <div class="bento-cell"><div class="bento-num" data-count="16" data-suffix="+">16+</div><h3>Products</h3><p>Audio, wearables, gaming and home essentials.</p></div>
+  <div class="bento-cell"><div class="bento-num" data-count="5000">5,000</div><h3>Rs free delivery</h3><p>Free delivery on orders of Rs 5,000 or more, nationwide.</p></div>
 </section>
 
 <section class="truststrip" aria-label="Why shop with TechBazaar">

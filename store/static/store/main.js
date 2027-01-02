@@ -144,16 +144,28 @@ document.addEventListener("DOMContentLoaded", function () {
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
   }
-  var h = document.getElementById("cd-h"), m = document.getElementById("cd-m"), s = document.getElementById("cd-s");
-  if (h && m && s) {
+  var cdBox = document.querySelector(".countdown[data-sale-ends]");
+  var dEl = document.getElementById("cd-d"), h = document.getElementById("cd-h"),
+      m = document.getElementById("cd-m"), sEl = document.getElementById("cd-s");
+  if (h && m && sEl) {
+    // Rolling deadline: end of current month; if passed/invalid, next month.
+    // Never settles on 00:00:00.
+    var endOfMonth = function (base) {
+      var end = new Date(base.getFullYear(), base.getMonth() + 1, 0, 23, 59, 59);
+      if (end <= base) end = new Date(base.getFullYear(), base.getMonth() + 2, 0, 23, 59, 59);
+      return end;
+    };
+    var end = cdBox ? new Date(cdBox.getAttribute("data-sale-ends")) : null;
+    if (!end || isNaN(end) || end <= new Date()) end = endOfMonth(new Date());
+    var pad = function (n) { return String(n).padStart(2, "0"); };
     var tick = function () {
       var now = new Date();
-      var end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0);
-      var diff = Math.max(0, Math.floor((end - now) / 1000));
-      var pad = function (n) { return String(n).padStart(2, "0"); };
-      h.textContent = pad(Math.floor(diff / 3600));
+      if (end <= now) end = endOfMonth(now); // roll over instead of sticking at zero
+      var diff = Math.max(1, Math.floor((end - now) / 1000));
+      if (dEl) dEl.textContent = pad(Math.floor(diff / 86400));
+      h.textContent = pad(Math.floor(diff % 86400 / 3600));
       m.textContent = pad(Math.floor(diff % 3600 / 60));
-      s.textContent = pad(diff % 60);
+      sEl.textContent = pad(diff % 60);
     };
     tick();
     setInterval(tick, 1000);
