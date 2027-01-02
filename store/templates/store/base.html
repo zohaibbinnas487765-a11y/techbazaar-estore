@@ -19,6 +19,7 @@
 <meta name="twitter:description" content="{% block twitter_description %}{{ seo_description|default:"Big sale on tech essentials. Cash on Delivery, free delivery over Rs 5,000." }}{% endblock %}">
 {% if structured_data_json %}<script type="application/ld+json">{{ structured_data_json|safe }}</script>{% endif %}
 <link rel="stylesheet" href="{% static 'store/style.css' %}">
+<link rel="stylesheet" href="{% static 'store/premium.css' %}">
 </head>
 <body>
 <div class="topbar">MEGA SALE IS LIVE — Up to 44% OFF + FREE delivery on orders over Rs 5,000 · Use code <strong>WELCOME10</strong> for extra 10% OFF · Cash on Delivery</div>
@@ -99,5 +100,6 @@
 </footer>
 <button id="backtotop" aria-label="Back to top" title="Back to top">↑</button>
 <script src="{% static 'store/main.js' %}"></script>
+<script src="{% static 'store/premium.js' %}" defer></script>
 </body>
 </html>

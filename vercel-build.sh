@@ -4,7 +4,7 @@
 # are available here, so migrate/seed run against the real database.
 set -o errexit
 
-pip install --break-system-packages -r requirements.txt
+pip install -r requirements.txt
 python manage.py collectstatic --noinput
 
 if [ -n "$DATABASE_URL" ]; then
@@ -17,4 +17,4 @@ fi
 
 # Vercel expects an output directory; the Django function serves
 # everything (including /static/ via WhiteNoise), so keep it empty.
-mkdir -p public/static && cp -r staticfiles/. public/static/
+mkdir -p public
