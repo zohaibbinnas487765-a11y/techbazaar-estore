@@ -15,6 +15,7 @@ else
   echo "Set DATABASE_URL (Neon PostgreSQL) in Vercel project env vars."
 fi
 
-# Vercel expects an output directory; the Django function serves
-# everything (including /static/ via WhiteNoise), so keep it empty.
-mkdir -p public
+# Vercel expects a non-empty output directory; copy collected static
+# files into public/static so they are served by the CDN (WhiteNoise
+# remains as a fallback in the Django function).
+mkdir -p public/static && cp -r staticfiles/. public/static/
